@@ -1,0 +1,71 @@
+﻿@model BlogSphere.Models.ViewModels.UserListViewModel
+
+@{
+    ViewData["Title"] = "User Directory";
+}
+
+<div class="container">
+    <h1 class="my-4">User List</h1>
+
+    <form asp-action="Index" method="get" class="row g-3 mb-4">
+        <div class="col-auto">
+            <input type="text" name="searchString" class="form-control"
+                   placeholder="Search by name or email..." value="@Model.SearchString">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Search</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Username</th>
+                <th>Email</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Users.Any())
+            {
+                foreach (var user in Model.Users)
+                {
+                    <tr>
+                        <td>@user.UserName</td>
+                        <td>@user.Email</td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="2" class="text-center">No users found.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <nav aria-label="User navigation">
+        <ul class="pagination">
+            <li class="page-item @(!Model.HasPreviousPage ? "disabled" : "")">
+                <a class="page-link" asp-route-pageNumber="@(Model.PageNumber - 1)"
+                   asp-route-searchString="@Model.SearchString">Previous</a>
+            </li>
+
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                <li class="page-item @(i == Model.PageNumber ? "active" : "")">
+                    <a class="page-link" asp-route-pageNumber="@i"
+                       asp-route-searchString="@Model.SearchString">@i</a>
+                </li>
+            }
+
+            <li class="page-item @(!Model.HasNextPage ? "disabled" : "")">
+                <a class="page-link" asp-route-pageNumber="@(Model.PageNumber + 1)"
+                   asp-route-searchString="@Model.SearchString">Next</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+
